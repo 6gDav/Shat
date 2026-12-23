@@ -35,8 +35,15 @@
         }),
     );
 
-    function handlePaste(e: ClipboardEvent) {
-        const items = e.clipboardData?.items;
+    function processGivenFile(e: ClipboardEvent | DragEvent) {
+        let items: DataTransferItemList | undefined;
+
+        if (e instanceof ClipboardEvent) {
+            items = e.clipboardData?.items;
+        } else if (e instanceof DragEvent) {
+            items = e.dataTransfer?.items;
+        }
+
         if (!items) return;
 
         for (const item of items) {
@@ -59,6 +66,14 @@
         }
     }
 
+    function handlePaste(e: ClipboardEvent) {
+        processGivenFile(e)
+    }
+
+    function handleDragAndDrop(e: DragEvent) {
+        processGivenFile(e)
+    }
+
     function clearPastedFile() {
         if (pastedPreviewUrl) {
             URL.revokeObjectURL(pastedPreviewUrl);
@@ -78,7 +93,9 @@
 
     async function sendMessageText() {
         if (!messageText?.trim() && !pastedFile) {
-            alert("Write something or paste a file if you want to send a message...");
+            alert(
+                "Write something or paste a file if you want to send a message...",
+            );
             return;
         }
 
@@ -139,11 +156,20 @@
     {#if pastedFile}
         <div class="preview-container">
             {#if pastedPreviewUrl}
-                <img src={pastedPreviewUrl} alt="Pasted File" class="preview-image" />
+                <img
+                    src={pastedPreviewUrl}
+                    alt="Pasted File"
+                    class="preview-image"
+                />
             {:else}
                 <span class="preview-file-name">📎 {pastedFile.name}</span>
             {/if}
-            <button type="button" class="remove-file-btn" onclick={clearPastedFile} title="Remove">
+            <button
+                type="button"
+                class="remove-file-btn"
+                onclick={clearPastedFile}
+                title="Remove"
+            >
                 ✕
             </button>
         </div>
@@ -154,6 +180,8 @@
             type="text"
             placeholder="Write something or paste an image..."
             onpaste={handlePaste}
+            ondragover={(e) => e.preventDefault()}
+            ondrop={processGivenFile}
             bind:value={messageText}
             onkeydown={handleKeyDown}
         />
@@ -269,12 +297,12 @@
 
     input {
         flex: 1;
-        min-width: 0; 
+        min-width: 0;
         padding: 0.75rem 1rem;
         border-radius: 8px;
         border: 1px solid rgba(255, 255, 255, 0.15);
         color: #000000;
-        font-size: 16px; 
+        font-size: 16px;
         font-family: inherit;
         outline: none;
         transition: all 0.2s ease;
