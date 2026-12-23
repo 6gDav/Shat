@@ -14,6 +14,9 @@
     let chatContainer = $state<HTMLDivElement>();
     let isGroupView = $derived(selectedUserName === "Group");
 
+    let pastedFile = $state<File | null>(null);
+    let pastedPreviewUrl = $state<string | null>(null);
+
     let currentChatMessages = $derived(
         messages.filter((msg) => {
             if (isGroupView) {
@@ -32,10 +35,57 @@
         }),
     );
 
-    function sendMessageText() {
-        if (!messageText?.trim()) {
-            alert("Write something if you want to send a message...");
+    function handlePaste(e: ClipboardEvent) {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+
+        for (const item of items) {
+            if (item.kind === "file") {
+                const file: File | null = item.getAsFile();
+                if (!file) continue;
+
+                e.preventDefault();
+
+                clearPastedFile();
+
+                pastedFile = file;
+
+                if (file.type.startsWith("image/")) {
+                    pastedPreviewUrl = URL.createObjectURL(file);
+                }
+
+                break;
+            }
+        }
+    }
+
+    function clearPastedFile() {
+        if (pastedPreviewUrl) {
+            URL.revokeObjectURL(pastedPreviewUrl);
+        }
+        pastedFile = null;
+        pastedPreviewUrl = null;
+    }
+
+    function fileToBase64(file: File): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = (error) => reject(error);
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function sendMessageText() {
+        if (!messageText?.trim() && !pastedFile) {
+            alert("Write something or paste a file if you want to send a message...");
             return;
+        }
+
+        let fileData: string | undefined;
+        if (pastedFile) {
+            fileData = await fileToBase64(pastedFile);
+            //console.log("Sendable file: ", pastedFile.name, pastedFile.type);
         }
 
         sendChatMessage(
@@ -44,8 +94,12 @@
             messageText.trim(),
             selectedUserName === "Group" ? "group" : "private",
             user.userName,
+            // Add fileData here to send it.
+            // fileData, pastedFile?.name, pastedFile?.type
         );
+
         messageText = "";
+        clearPastedFile();
     }
 
     function handleKeyDown(e: KeyboardEvent) {
@@ -82,10 +136,24 @@
         {/each}
     </div>
 
+    {#if pastedFile}
+        <div class="preview-container">
+            {#if pastedPreviewUrl}
+                <img src={pastedPreviewUrl} alt="Pasted File" class="preview-image" />
+            {:else}
+                <span class="preview-file-name">📎 {pastedFile.name}</span>
+            {/if}
+            <button type="button" class="remove-file-btn" onclick={clearPastedFile} title="Remove">
+                ✕
+            </button>
+        </div>
+    {/if}
+
     <div class="input-container">
         <input
             type="text"
-            placeholder="Write something..."
+            placeholder="Write something or paste an image..."
+            onpaste={handlePaste}
             bind:value={messageText}
             onkeydown={handleKeyDown}
         />
@@ -151,6 +219,36 @@
         align-self: flex-start;
         background-color: #374151;
         border-bottom-left-radius: 2px;
+    }
+
+    .preview-container {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        margin-top: 0.5rem;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        width: fit-content;
+        max-width: 100%;
+    }
+
+    .preview-image {
+        max-height: 80px;
+        border-radius: 6px;
+        object-fit: cover;
+    }
+
+    .preview-file-name {
+        color: #ffffff;
+        font-size: 0.9rem;
+    }
+
+    .remove-file-btn {
+        padding: 0.25rem 0.5rem;
+        background-color: #ef4444;
+        font-size: 0.8rem;
+        border-radius: 50%;
     }
 
     .input-container {

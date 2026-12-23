@@ -27,6 +27,8 @@ func HandShake(w http.ResponseWriter, r *http.Request, upgrader *websocket.Upgra
 		return
 	}
 
+	conn.SetReadLimit(8 << 20) // Allow 8 MB size
+
 	client.ClientsMu.Lock()
 	user, exists := client.Clients[ip]
 
@@ -37,7 +39,7 @@ func HandShake(w http.ResponseWriter, r *http.Request, upgrader *websocket.Upgra
 	}
 
 	if user.Conn != nil {
-		_ = user.Conn.Close()
+		user.Conn.Close()
 	}
 
 	user.Conn = conn
