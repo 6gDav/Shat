@@ -67,11 +67,11 @@
     }
 
     function handlePaste(e: ClipboardEvent) {
-        processGivenFile(e)
+        processGivenFile(e);
     }
 
     function handleDragAndDrop(e: DragEvent) {
-        processGivenFile(e)
+        processGivenFile(e);
     }
 
     function clearPastedFile() {
@@ -111,8 +111,7 @@
             messageText.trim(),
             selectedUserName === "Group" ? "group" : "private",
             user.userName,
-            // Add fileData here to send it.
-            // fileData, pastedFile?.name, pastedFile?.type
+            fileData,
         );
 
         messageText = "";
@@ -123,6 +122,10 @@
         if (e.key === "Enter") {
             sendMessageText();
         }
+    }
+
+    function isImage(base64Data: string): boolean {
+        return base64Data.startsWith("data:image/");
     }
 
     $effect(() => {
@@ -147,8 +150,30 @@
             >
                 <div class="message-text">
                     <strong class="sender-name">{msg.userName}:</strong>
-                    {msg.text}
+                    {#if msg.text}
+                        <span>{msg.text}</span>
+                    {/if}
                 </div>
+
+                {#if msg.recivedFile}
+                    <div class="message-attachment">
+                        {#if isImage(msg.recivedFile)}
+                            <img
+                                src={msg.recivedFile}
+                                alt="Sent attachment"
+                                class="chat-image"
+                            />
+                        {:else}
+                            <a
+                                href={msg.recivedFile}
+                                download="attachment-shat"
+                                class="file-download-link"
+                            >
+                                📎 Download file
+                            </a>
+                        {/if}
+                    </div>
+                {/if}
             </div>
         {/each}
     </div>
@@ -181,7 +206,7 @@
             placeholder="Write something or paste an image..."
             onpaste={handlePaste}
             ondragover={(e) => e.preventDefault()}
-            ondrop={processGivenFile}
+            ondrop={handleDragAndDrop}
             bind:value={messageText}
             onkeydown={handleKeyDown}
         />
@@ -293,6 +318,32 @@
         font-size: 0.85rem;
         opacity: 0.8;
         margin-right: 0.25rem;
+    }
+
+    .message-attachment {
+        margin-top: 0.5rem;
+    }
+
+    .chat-image {
+        max-width: 100%;
+        max-height: 250px;
+        border-radius: 8px;
+        display: block;
+        object-fit: contain;
+    }
+
+    .file-download-link {
+        display: inline-block;
+        padding: 0.4rem 0.75rem;
+        background-color: rgba(0, 0, 0, 0.25);
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 0.9rem;
+    }
+
+    .file-download-link:hover {
+        background-color: rgba(0, 0, 0, 0.4);
     }
 
     input {

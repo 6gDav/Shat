@@ -13,6 +13,7 @@ interface ChatMessage {
     text: string;
     roomId: string;
     userName: string;
+    recivedFile?: string;
 }
 
 export let usersList = $state<UserObj[]>([]);
@@ -42,6 +43,7 @@ function startHandShake() {
                     text: element.message,
                     roomId: element.roomId,
                     userName: element.username,
+                    recivedFile: element.sendedFile,
                 }));
                 console.log(historyMessages)
 
@@ -67,7 +69,7 @@ function startHandShake() {
 
                 usersList.splice(0, usersList.length, ...parsedUsers);
             }
-            else if ((res.type === "private" || res.type === "group") && res.text && res.from) {
+            else if ((res.type === "private" || res.type === "group") && (res.text || res.sendedFile) && res.from) {
                 messages.push({
                     type: res.type,
                     from: res.from,
@@ -75,6 +77,7 @@ function startHandShake() {
                     text: res.text,
                     roomId: res.room_id,
                     userName: res.username,
+                    recivedFile: res.sendedFile,
                 });
             }
         } catch (err) {
@@ -96,7 +99,7 @@ export function manageConnection() {
     });
 }
 
-export function sendChatMessage(senderIp: string, targetIp: string, text: string, type: string, userName: string) {
+export function sendChatMessage(senderIp: string, targetIp: string, text: string, type: string, userName: string, senableFile: string | undefined) {
     if (chat && chat.readyState === WebSocket.OPEN) {
         const payload = JSON.stringify({
             type: type,
@@ -104,7 +107,8 @@ export function sendChatMessage(senderIp: string, targetIp: string, text: string
             target_ip: targetIp,
             text: text,
             room_id: getRoomId(senderIp, targetIp),
-            userName: userName
+            userName: userName,
+            sendedFile: senableFile
         });
 
         chat.send(payload);

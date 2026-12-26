@@ -19,6 +19,7 @@ type ChatMessage struct {
 	Text     string `json:"text"`
 	RoomID   string `json:"room_id"`
 	UserName string `json:"username"`
+	FileB64  string `json:"sendedFile"`
 }
 
 func NewClientSession(client *client.Client, conn *websocket.Conn, ip string) *ManageChat {
@@ -61,14 +62,14 @@ func (cs *ManageChat) manageChat() {
 		targetIP := msg["target_ip"]
 		text := msg["text"]
 		username := msg["userName"]
-
 		messagetype := msg["type"]
+		file := msg["sendedFile"]
 
 		switch messagetype {
 		case "private":
-			cs.PrivateChat(targetIP, text, username, true)
+			cs.PrivateChat(targetIP, text, username, true, &file)
 		case "group":
-			cs.GroupChat(text, username, true)
+			cs.GroupChat(text, username, true, &file)
 		}
 	}
 }

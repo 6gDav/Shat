@@ -10,7 +10,7 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-func (cs *ManageChat) PrivateChat(targetIP string, text string, username string, saveChat bool) {
+func (cs *ManageChat) PrivateChat(targetIP string, text string, username string, saveChat bool, sendedFile *string) {
 	roomId := helper.GenerateRoomID(cs.IP, targetIP)
 
 	outMsg := ChatMessage{
@@ -20,6 +20,7 @@ func (cs *ManageChat) PrivateChat(targetIP string, text string, username string,
 		Text:     text,
 		RoomID:   roomId,
 		UserName: username,
+		FileB64:  *sendedFile,
 	}
 
 	client.ClientsMu.RLock()
@@ -43,6 +44,7 @@ func (cs *ManageChat) PrivateChat(targetIP string, text string, username string,
 				Message:  text,
 				RoomId:   roomId,
 				UserName: username,
+				FileB64:  *sendedFile,
 			})
 			history.ChatStoreMu.Unlock()
 		}

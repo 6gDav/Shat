@@ -8,6 +8,7 @@ type ChatMessage struct {
 	Message  string `json:"message"`
 	RoomId   string `json:"roomId"`
 	UserName string `json:"username"`
+	FileB64  string `json:"sendedFile"`
 }
 
 var (

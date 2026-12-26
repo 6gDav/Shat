@@ -9,7 +9,7 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-func (cs *ManageChat) GroupChat(text string, username string, saveChat bool) {
+func (cs *ManageChat) GroupChat(text string, username string, saveChat bool, sendedFile *string) {
 
 	client.ClientsMu.RLock()
 	clientsCopy := make([]*client.Client, 0, len(client.Clients))
@@ -28,6 +28,7 @@ func (cs *ManageChat) GroupChat(text string, username string, saveChat bool) {
 			Message:  text,
 			RoomId:   "Group",
 			UserName: username,
+			FileB64:  *sendedFile,
 		})
 		history.ChatStoreMu.Unlock()
 	}
@@ -40,6 +41,7 @@ func (cs *ManageChat) GroupChat(text string, username string, saveChat bool) {
 			Text:     text,
 			RoomID:   "Group",
 			UserName: username,
+			FileB64:  *sendedFile,
 		}
 
 		err := client.Conn.WriteJSON(outMsg)

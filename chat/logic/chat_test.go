@@ -55,6 +55,7 @@ func TestChat_PrivateChat(t *testing.T) {
 	username := "TestSender"
 	msgText := "Private lorem ipsum message"
 	saveChat := true
+	file := "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
 	targetServerConn, targetClientConn, cleanupTarget := setupTestWS(t)
 	defer cleanupTarget()
@@ -75,7 +76,7 @@ func TestChat_PrivateChat(t *testing.T) {
 	}()
 
 	cs := &ManageChat{IP: senderIP}
-	cs.PrivateChat(targetIP, msgText, username, saveChat)
+	cs.PrivateChat(targetIP, msgText, username, saveChat, &file)
 
 	var receivedTargetMsg ChatMessage
 	_ = targetClientConn.SetReadDeadline(time.Now().Add(1 * time.Second))
@@ -120,6 +121,7 @@ func TestChat_GroupChat(t *testing.T) {
 	username := "SenderUser"
 	msgText := "Group lorem ipsum message"
 	saveChat := true
+	file := "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
 	senderServerConn, senderClientConn, cleanupSender := setupTestWS(t)
 	defer cleanupSender()
@@ -145,7 +147,7 @@ func TestChat_GroupChat(t *testing.T) {
 	}()
 
 	cs := &ManageChat{IP: senderIP}
-	cs.GroupChat(msgText, username, saveChat)
+	cs.GroupChat(msgText, username, saveChat, &file)
 
 	receivers := []struct {
 		name       string
